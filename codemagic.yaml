@@ -12,12 +12,12 @@ workflows:
       - name: Set Android SDK location
         script: |
           set -e
-          cd "$CM_BUILD_DIR/call-log-excel-3h/android"
+          cd "$CM_BUILD_DIR/android"
           echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
       - name: Build signed debug APK
         script: |
           set -e
-          cd "$CM_BUILD_DIR/call-log-excel-3h/android"
+          cd "$CM_BUILD_DIR/android"
           if [ -x "/home/builder/programs/gradle-8.11.1/bin/gradle" ]; then
             GRADLE="/home/builder/programs/gradle-8.11.1/bin/gradle"
           else
@@ -26,4 +26,4 @@ workflows:
           "$GRADLE" --version
           "$GRADLE" --no-daemon assembleDebug
     artifacts:
-      - call-log-excel-3h/android/app/build/outputs/apk/debug/app-debug.apk
+      - android/app/build/outputs/apk/debug/app-debug.apk
