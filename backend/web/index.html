@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>salam | داشبورد تماس</title>
+  <style>
+    :root{font-family:Tahoma,Arial,sans-serif;color:#202124;background:#f5f6f8}
+    *{box-sizing:border-box} body{margin:0}.wrap{max-width:1200px;margin:auto;padding:24px}
+    header{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:20px}
+    h1{margin:0;font-size:28px}.muted{color:#6b7280;font-size:13px}.badge{padding:8px 12px;border-radius:999px;background:#e8f5e9;color:#16733b;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:white;border:1px solid #e6e8eb;border-radius:16px;padding:18px;box-shadow:0 3px 12px #00000008}
+    .num{font-size:30px;font-weight:800;margin-top:8px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+    button,a.btn{border:0;border-radius:10px;padding:11px 15px;background:#202124;color:white;text-decoration:none;cursor:pointer;font-weight:700}
+    button.secondary,a.secondary{background:#fff;color:#202124;border:1px solid #d8dadd}
+    .tablebox{overflow:auto;background:white;border:1px solid #e6e8eb;border-radius:16px}.tablebox table{width:100%;border-collapse:collapse;min-width:760px}
+    th,td{padding:12px 14px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap}th{background:#fafafa}.in{color:#19733a;font-weight:700}.out{color:#a34d00;font-weight:700}
+    #toast{position:fixed;bottom:20px;left:20px;background:#202124;color:#fff;padding:10px 14px;border-radius:10px;display:none}
+    @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><h1>salam |</h1><div class="muted">داشبورد آنلاین ثبت تماس‌های ورودی و خروجی</div></div><div id="health" class="badge">در حال بررسی...</div></header>
+  <section class="grid">
+    <div class="card"><div class="muted">کل تماس‌ها</div><div id="total" class="num">—</div></div>
+    <div class="card"><div class="muted">تماس‌های ورودی</div><div id="incoming" class="num">—</div></div>
+    <div class="card"><div class="muted">تماس‌های خروجی</div><div id="outgoing" class="num">—</div></div>
+    <div class="card"><div class="muted">آخرین Excel</div><div id="exportTime" class="num" style="font-size:18px">—</div></div>
+  </section>
+  <div class="actions">
+    <button onclick="loadAll()">↻ بروزرسانی</button>
+    <button class="secondary" onclick="exportNow()">ساخت Excel همین الان</button>
+    <a id="download" class="btn secondary" href="#" style="display:none">دانلود آخرین Excel</a>
+  </div>
+  <div class="card" style="margin-bottom:16px"><div class="muted">آخرین تماس ثبت‌شده</div><div id="lastCall" style="margin-top:8px">—</div></div>
+  <div class="tablebox"><table><thead><tr><th>شماره</th><th>نوع</th><th>زمان تماس</th><th>مدت</th><th>زمان ثبت</th></tr></thead><tbody id="rows"><tr><td colspan="5">در حال دریافت...</td></tr></tbody></table></div>
+</div><div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2500)}
+function fmt(v){if(!v)return '—';try{return new Date(v).toLocaleString('fa-IR')}catch{return v}}
+async function loadAll(){
+  try{
+    const [s,c]=await Promise.all([fetch('/api/status'),fetch('/api/calls?limit=200')]);
+    if(!s.ok||!c.ok)throw new Error(); const st=await s.json(), calls=await c.json();
+    $('health').textContent='● سرور آنلاین';$('health').style.background='#e8f5e9';$('health').style.color='#16733b';
+    $('total').textContent=st.call_count;$('incoming').textContent=st.incoming_count;$('outgoing').textContent=st.outgoing_count;
+    $('exportTime').textContent=st.last_export?fmt(st.last_export.created_at):'هنوز ساخته نشده';
+    if(st.last_export){$('download').style.display='inline-block';$('download').href='/api/exports/'+encodeURIComponent(st.last_export.file_name)}
+    $('lastCall').textContent=st.last_call?`${st.last_call.phone_number} — ${st.last_call.call_type==='INCOMING'?'ورودی':'خروجی'} — ${fmt(st.last_call.started_at)}`:'هنوز تماسی ثبت نشده';
+    $('rows').innerHTML=calls.length?calls.map(x=>`<tr><td>${esc(x.phone_number)}</td><td class="${x.call_type==='INCOMING'?'in':'out'}">${x.call_type==='INCOMING'?'ورودی':'خروجی'}</td><td>${fmt(x.started_at)}</td><td>${x.duration_seconds} ثانیه</td><td>${fmt(x.imported_at)}</td></tr>`).join(''):'<tr><td colspan="5">هنوز تماسی ثبت نشده</td></tr>';
+  }catch(e){$('health').textContent='● سرور در دسترس نیست';$('health').style.background='#fdecec';$('health').style.color='#a33';}
+}
+function esc(s){return String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+async function exportNow(){try{const r=await fetch('/api/export-now',{method:'POST'});if(!r.ok)throw 0;const x=await r.json();toast('Excel ساخته شد: '+x.file_name);await loadAll()}catch{toast('ساخت Excel ناموفق بود')}}
+loadAll();setInterval(loadAll,5000);
+</script>
+</body></html>

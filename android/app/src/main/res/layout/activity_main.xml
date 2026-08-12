@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+        <ImageView android:layout_width="96dp" android:layout_height="96dp" android:src="@mipmap/ic_launcher" android:contentDescription="salam |" android:layout_gravity="center_horizontal" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="salam |" android:gravity="center" android:textSize="28sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="پس از رضایت دستی، تماس‌های ورودی و خروجی خوانده می‌شوند و از طریق اینترنت به داشبورد وب ارسال می‌شوند." />
+        <EditText android:id="@+id/serverUrl" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="http://192.168.1.10:8000" android:inputType="textUri" />
+        <Button android:id="@+id/start" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="شروع و درخواست مجوز" />
+        <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="وضعیت: غیرفعال" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="لپ‌تاپ و گوشی لازم نیست با کابل متصل باشند؛ فقط گوشی باید اینترنت داشته باشد و آدرس Backend قابل دسترسی باشد." />
+    </LinearLayout>
+</ScrollView>
