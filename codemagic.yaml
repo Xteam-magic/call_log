@@ -1,11 +1,7 @@
 workflows:
   salam-android-debug:
     name: salam | Android APK
-<<<<<<< HEAD
     max_build_duration: 60
-=======
-    max_build_duration: 30
->>>>>>> e884c0651bacef23b8de364372dc1973dcd167e2
     instance_type: mac_mini_m2
     environment:
       java: 17
@@ -15,8 +11,8 @@ workflows:
       - name: Set Android SDK location
         script: |
           set -e
-<<<<<<< HEAD
           echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/android/local.properties"
+
       - name: Build debug APK
         script: |
           set -e
@@ -24,22 +20,6 @@ workflows:
           chmod +x ./gradlew
           ./gradlew --version
           ./gradlew assembleDebug --stacktrace
+
     artifacts:
       - "$CM_BUILD_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
-=======
-          cd "$CM_BUILD_DIR/android"
-          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
-      - name: Build signed debug APK
-        script: |
-          set -e
-          cd "$CM_BUILD_DIR/android"
-          if [ -x "/home/builder/programs/gradle-8.11.1/bin/gradle" ]; then
-            GRADLE="/home/builder/programs/gradle-8.11.1/bin/gradle"
-          else
-            GRADLE="gradle"
-          fi
-          "$GRADLE" --version
-          "$GRADLE" --no-daemon assembleDebug
-    artifacts:
-      - android/app/build/outputs/apk/debug/app-debug.apk
->>>>>>> e884c0651bacef23b8de364372dc1973dcd167e2
