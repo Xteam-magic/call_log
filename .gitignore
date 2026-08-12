@@ -1,10 +1,13 @@
+# Android/Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Backend runtime files
 backend/.venv/
 backend/__pycache__/
 backend/calls.db
 backend/exports/*.xlsx
-*.iml
-.gradle/
-.idea/
-android/local.properties
-android/build/
-android/app/build/

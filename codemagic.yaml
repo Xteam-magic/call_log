@@ -1,29 +1,23 @@
 workflows:
   salam-android-debug:
     name: salam | Android APK
-    max_build_duration: 30
-    instance_type: linux_x2
+    max_build_duration: 60
+    instance_type: mac_mini_m2
     environment:
       java: 17
-      ubuntu: 24.04
       vars:
         PACKAGE_NAME: "com.example.callmonitor"
     scripts:
       - name: Set Android SDK location
         script: |
           set -e
-          cd "$CM_BUILD_DIR/call-log-excel-3h/android"
-          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
-      - name: Build signed debug APK
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/android/local.properties"
+      - name: Build debug APK
         script: |
           set -e
-          cd "$CM_BUILD_DIR/call-log-excel-3h/android"
-          if [ -x "/home/builder/programs/gradle-8.11.1/bin/gradle" ]; then
-            GRADLE="/home/builder/programs/gradle-8.11.1/bin/gradle"
-          else
-            GRADLE="gradle"
-          fi
-          "$GRADLE" --version
-          "$GRADLE" --no-daemon assembleDebug
+          cd "$CM_BUILD_DIR/android"
+          chmod +x ./gradlew
+          ./gradlew --version
+          ./gradlew assembleDebug --stacktrace
     artifacts:
-      - call-log-excel-3h/android/app/build/outputs/apk/debug/app-debug.apk
+      - "$CM_BUILD_DIR/android/app/build/outputs/apk/debug/app-debug.apk"

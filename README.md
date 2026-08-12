@@ -66,17 +66,11 @@ http://192.168.1.10:8000
 
 اگر Windows Firewall سؤال کرد، دسترسی Python/Port 8000 را برای شبکه خصوصی مجاز کنید.
 
-## ساخت APK
+## ساخت APK با Codemagic (بدون Android Studio)
 
-پوشه `android` را با Android Studio باز کنید. سپس:
+این ریپو یک `codemagic.yaml` در Root و یک لانچر `android/gradlew` دارد. در Codemagic ورک‌فلو `salam-android-debug` را اجرا کنید. خروجی `app-debug.apk` از قسمت Artifacts قابل دانلود است.
 
-**Build → Build APK(s)**
-
-خروجی معمولاً در:
-
-```text
-android/app/build/outputs/apk/debug/app-debug.apk
-```
+برای اجرای محلی در صورت داشتن JDK/Gradle هم می‌توان از پوشه `android` و فایل `gradlew` استفاده کرد.
 
 است.
 
